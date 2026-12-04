@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Untuk Kamu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff1ee;--bg2:#ffe0d9;--ink:#4a1f2b;--soft:#8a5a66;--aksen:#d6405f;--kartu:#fffaf8;--garis:#f2c3c9}
+[data-tema="malam"]{--bg:#0f1530;--bg2:#1a2250;--ink:#eef0ff;--soft:#a9b0dd;--aksen:#ffd36e;--kartu:#182046;--garis:#2e3a7a}
+[data-tema="daun"]{--bg:#eef3ea;--bg2:#dbe8d3;--ink:#23372b;--soft:#5d7766;--aksen:#c2527a;--kartu:#f9fbf6;--garis:#c3d6bb}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Figtree,system-ui,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);line-height:1.7;min-height:100vh;transition:background .4s,color .4s}
+main{max-width:640px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 22px 96px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15}
+.tema{display:flex;gap:8px;justify-content:center;padding:14px 0}
+.tema button{font:inherit;font-size:.85rem;padding:6px 14px;border-radius:99px;border:1px solid var(--garis);background:var(--kartu);color:var(--ink);cursor:pointer}
+.tema button[aria-pressed="true"]{background:var(--aksen);border-color:var(--aksen);color:#fff}
+.tema button:focus-visible,.buka:focus-visible{outline:3px solid var(--aksen);outline-offset:2px}
+header{text-align:center;padding:12vh 0 8vh}
+header small{color:var(--soft);font-size:1rem}
+h1{font-size:clamp(3rem,15vw,5.5rem);color:var(--aksen);margin:.1em 0 .25em;font-style:italic;font-weight:400}
+.hitung{font-size:1.15rem}
+.hitung b{font-family:Fraunces,serif;font-size:1.6em;color:var(--aksen)}
+section{margin-top:64px}
+h2{font-size:1.7rem;margin-bottom:20px}
+.alasan{list-style:none;padding:0;display:grid;gap:12px}
+.alasan li{background:var(--kartu);border-left:4px solid var(--aksen);padding:14px 18px;border-radius:4px 14px 14px 4px}
+.garis{list-style:none;padding:0 0 0 22px;border-left:2px solid var(--garis)}
+.garis li{position:relative;padding-bottom:26px}
+.garis li::before{content:"";position:absolute;left:-29px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--aksen)}
+.garis time{display:block;font-size:.85rem;color:var(--soft)}
+.garis strong{font-family:Fraunces,serif;font-size:1.1rem}
+.surat{background:var(--kartu);border:1px solid var(--garis);border-radius:18px;padding:28px;text-align:center}
+.buka{font:inherit;font-weight:600;background:var(--aksen);color:#fff;border:0;padding:12px 26px;border-radius:99px;cursor:pointer}
+#isi{display:none;text-align:left;white-space:pre-line;font-family:Fraunces,Georgia,serif;font-size:1.1rem;line-height:1.9}
+#isi.tampil{display:block;animation:muncul .8s ease both}
+@keyframes muncul{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{text-align:center;margin-top:64px;color:var(--soft);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body data-tema="senja">
+<main>
+  <div class="tema" role="group" aria-label="Pilih tema">
+    <button data-t="senja" aria-pressed="true">Senja</button>
+    <button data-t="malam" aria-pressed="false">Malam</button>
+    <button data-t="daun" aria-pressed="false">Daun</button>
+  </div>
+
+  <header>
+    <small>Untuk</small>
+    <h1 id="nama"></h1>
+    <p class="hitung">Sudah <b id="hari">0</b> hari kita bersama</p>
+  </header>
+
+  <section>
+    <h2>Alasan aku sayang kamu</h2>
+    <ul class="alasan" id="alasan"></ul>
+  </section>
+
+  <section>
+    <h2>Cerita kita</h2>
+    <ul class="garis" id="garis"></ul>
+  </section>
+
+  <section>
+    <h2>Ada surat kecil untukmu</h2>
+    <div class="surat">
+      <button class="buka" id="buka" aria-expanded="false" aria-controls="isi">Buka surat</button>
+      <p id="isi"></p>
+    </div>
+  </section>
+
+  <footer>Dibuat dengan sayang oleh <span id="pengirim"></span></footer>
+</main>
+
+<script>
+/* ====== EDIT BAGIAN INI SAJA ====== */
+const NAMA_DIA = "Sayang";
+const NAMA_KAMU = "Aku";
+const TANGGAL_JADIAN = "2025-06-20"; // format TAHUN-BULAN-TANGGAL
+const ALASAN = [
+  "Kamu selalu sabar dengerin ceritaku, bahkan yang panjang.",
+  "Senyummu bikin hari yang berat jadi lebih ringan.",
+  "Kamu apa adanya, dan itu yang paling aku suka."
+];
+const CERITA = [
+  { tanggal: "20 Juni 2025", judul: "Kita resmi jadian", isi: "Hari yang paling gugup, tapi paling aku ingat." },
+  { tanggal: "Pertengahan 2025", judul: "Jalan-jalan pertama", isi: "Narik gunung bareng, walau sempet ada angin gede tapi seru.." },
+  { tanggal: "Hari ini", judul: "Masih sama kamu", isi: "Dan aku mau terus begini." }
+];
+const SURAT = "Terima kasih sudah ada di hidupku.\nAku tidak jago bikin kata-kata manis,\ntapi aku serius waktu bilang: aku bahagia sama kamu.";
+/* ================================== */
+
+const $ = id => document.getElementById(id);
+$("nama").textContent = NAMA_DIA;
+$("pengirim").textContent = NAMA_KAMU;
+$("isi").textContent = SURAT;
+document.title = "Untuk " + NAMA_DIA;
+
+const mulai = new Date(TANGGAL_JADIAN + "T00:00:00");
+$("hari").textContent = Math.max(0, Math.floor((Date.now() - mulai) / 864e5)).toLocaleString("id-ID");
+
+ALASAN.forEach(t => { const li = document.createElement("li"); li.textContent = t; $("alasan").append(li); });
+CERITA.forEach(c => {
+  const li = document.createElement("li");
+  const w = document.createElement("time"); w.textContent = c.tanggal;
+  const j = document.createElement("strong"); j.textContent = c.judul;
+  const p = document.createElement("p"); p.textContent = c.isi;
+  li.append(w, j, p); $("garis").append(li);
+});
+
+$("buka").addEventListener("click", () => {
+  const terbuka = $("isi").classList.toggle("tampil");
+  $("buka").setAttribute("aria-expanded", terbuka);
+  $("buka").textContent = terbuka ? "Tutup surat" : "Buka surat";
+});
+
+function pasangTema(t){
+  document.body.dataset.tema = t;
+  document.querySelectorAll(".tema button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
+  try { localStorage.setItem("tema", t); } catch (e) {}
+}
+document.querySelectorAll(".tema button").forEach(b => b.addEventListener("click", () => pasangTema(b.dataset.t)));
+try { const s = localStorage.getItem("tema"); if (s) pasangTema(s); } catch (e) {}
+</script>
+</body>
+</html>
